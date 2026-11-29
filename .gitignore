@@ -1,7 +1,7 @@
 # build artefacts
 /bin/
 /dist/
-gatehouse
+/gatehouse
 *.exe
 *.test
 *.out

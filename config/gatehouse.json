@@ -1,0 +1,49 @@
+{
+  "listen": ":8080",
+  "admin_listen": "127.0.0.1:9090",
+  "server": {
+    "shutdown_grace_seconds": 15,
+    "read_header_timeout_seconds": 10,
+    "idle_timeout_seconds": 60,
+    "trusted_proxies": []
+  },
+  "routing": {
+    "strategy": "round_robin",
+    "max_retries": 1,
+    "attempt_timeout_ms": 2000,
+    "backend_timeout_ms": 5000,
+    "retry_on_status": [502, 503]
+  },
+  "metrics": {
+    "enabled": true,
+    "path": "/metrics"
+  },
+  "rate_limit": {
+    "enabled": false,
+    "requests_per_second": 50,
+    "burst": 100,
+    "key": "ip",
+    "exempt_paths": ["/healthz", "/-/"]
+  },
+  "breaker": {
+    "enabled": true,
+    "failure_threshold": 5,
+    "open_for_ms": 5000,
+    "half_open_permits": 1
+  },
+  "health": {
+    "enabled": true,
+    "interval_ms": 2000,
+    "timeout_ms": 1000,
+    "healthy_threshold": 2,
+    "unhealthy_threshold": 3
+  },
+  "log": {
+    "level": "info",
+    "format": "json"
+  },
+  "backends": [
+    { "name": "api-1", "url": "http://127.0.0.1:9001", "weight": 1 },
+    { "name": "api-2", "url": "http://127.0.0.1:9002", "weight": 1 }
+  ]
+}
