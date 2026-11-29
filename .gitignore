@@ -1,0 +1,14 @@
+# build artefacts
+/bin/
+/dist/
+gatehouse
+*.exe
+*.test
+*.out
+coverage.*
+
+# local state
+*.log
+tmp/
+.DS_Store
+.env
