@@ -165,7 +165,13 @@ func (c Config) validateBackends() []error {
 
 		u, err := url.Parse(b.URL)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("%s: url %q is invalid: %w", where, b.URL, err))
+			// "127.0.0.1:9001" is the mistake people actually make; the raw
+			// url.Parse error for it is about path segments and helps nobody.
+			if !strings.Contains(b.URL, "://") {
+				errs = append(errs, fmt.Errorf("%s: url %q must use http or https (the scheme is missing)", where, b.URL))
+			} else {
+				errs = append(errs, fmt.Errorf("%s: url %q is invalid: %w", where, b.URL, err))
+			}
 			continue
 		}
 		if u.Scheme != "http" && u.Scheme != "https" {
