@@ -70,7 +70,8 @@ func TestBalancerSkipsUnhealthyAndExcluded(t *testing.T) {
 	}
 
 	ups[2].SetHealthy(false)
-	if u := b.Pick(nil); u != nil {
+	// b0 and c are now unhealthy, b is excluded: nothing is eligible.
+	if u := b.Pick(excludeB); u != nil {
 		t.Fatalf("expected nil with every upstream excluded, got %s", u.Name)
 	}
 }
