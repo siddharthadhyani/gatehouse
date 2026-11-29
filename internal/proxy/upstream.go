@@ -8,6 +8,8 @@ import (
 	"net/url"
 	"strings"
 	"sync/atomic"
+
+	"github.com/siddharthadhyani/gatehouse/internal/breaker"
 )
 
 // Upstream is one backend instance plus its runtime state.
@@ -19,6 +21,8 @@ type Upstream struct {
 	URL       *url.URL
 	Weight    int
 	Transport transport
+	// Breaker is optional; nil means this upstream is never circuit-broken.
+	Breaker *breaker.Breaker
 
 	healthy  atomic.Bool
 	inflight atomic.Int64
