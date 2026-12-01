@@ -33,3 +33,23 @@ What counts as a failure is decided by the proxy, not the breaker:
 
 The breaker has no opinion about individual status codes; keeping that policy in
 one place avoids two disagreeing definitions of "healthy".
+
+## Open → half open → closed
+
+While open, `Allow` rejects until `open_for_ms` has elapsed. The first call
+after the cooldown moves the circuit to half open and is granted the first trial
+permit. `/status` may also advance the state without traffic, which is what
+makes the transition observable in metrics during a quiet period.
+
+Half open hands out at most `half_open_permits` concurrent permits. Everything
+else is rejected fast rather than queued, because a queue in front of a broken
+upstream only adds latency to the failure.
+
+Trial outcomes:
+
+- **Success** closes the circuit and clears the failure counter. One confirmed
+  success is enough; requiring more would keep the breaker shut while the
+  upstream is demonstrably healthy.
+- **Failure** reopens the circuit with a fresh cooldown. A flapping upstream is
+  probed once per `open_for_ms` instead of continuously, and the trial permit is
+  returned either way.
