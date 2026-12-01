@@ -21,3 +21,28 @@ and is observed after the response has been produced. `inflight_requests` covers
 everything the public listener is currently handling, so a slow client and a
 slow upstream are initially indistinguishable — use the attempt histogram to
 tell them apart.
+
+## Upstream metrics
+
+| Metric | Type | Labels |
+| --- | --- | --- |
+| `gatehouse_upstream_attempts_total` | counter | `backend`, `outcome` |
+| `gatehouse_upstream_attempt_duration_seconds` | histogram | `backend` |
+| `gatehouse_retries_total` | counter | `reason` |
+
+Outcomes:
+
+| Outcome | Meaning |
+| --- | --- |
+| `ok` | Response below 500. |
+| `server_error` | Response 500 or above. |
+| `transport_error` | The round trip failed. |
+| `no_response` | No status and no error; used for breaker rejections. |
+
+The attempt histogram measures the round trip itself, so its p99 compared with
+`attempt_timeout_ms` answers whether an upstream is slow or hanging. Durations
+clustered exactly at the timeout mean hanging, not slow.
+
+Retry reasons are the policy's own labels — `idempotent`,
+`attempts_exhausted`, `non_idempotent`, `body_not_replayable` — which is why the
+metric answers "why was this not retried" as well as "how many retries".
