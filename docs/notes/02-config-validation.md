@@ -61,3 +61,29 @@ Log:
 
 - `level` is one of `debug`, `info`, `warn`, `error`.
 - `format` is `json` or `text`.
+
+## Backends
+
+- At least one backend is required and at most 512 are supported.
+- `name` must be set and unique.
+- `url` must parse, use `http` or `https`, and carry a host.
+- No query string and no trailing slash on the URL: the request path is
+  preserved, and a trailing slash would produce `//` joins.
+- A missing scheme gets a targeted message, because `127.0.0.1:9001` is the
+  mistake people actually make and the raw `url.Parse` error is unhelpful.
+- `weight >= 0`; zero means the default of one.
+- `health_path`, when set, must start with `/`.
+
+## Hard limits
+
+| Limit | Value | Why |
+| --- | --- | --- |
+| `max_retries` | 10 | Bounded worst-case latency and log volume. |
+| `max_header_bytes` | 1 MiB | Slowloris protection stays meaningful. |
+| `backends` | 512 | Bounded per-request selection and per-backend state. |
+| rate-limit buckets | 100 000 | Bounded memory for network-derived keys. |
+| replay buffer | 256 KiB | Bounded memory per retryable request. |
+
+The validator is also fuzzed (`FuzzParse`): arbitrary bytes must either fail to
+parse or produce a configuration that validates. A panic, or an invalid
+configuration that loads, is a test failure.
