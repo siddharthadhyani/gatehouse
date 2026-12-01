@@ -28,3 +28,29 @@ Nothing else caches health.
 The probe path is a separate knob per backend: an application may expose
 readiness somewhere other than `/healthz`, and the gateway should not force a
 path convention on it.
+
+## Hysteresis
+
+Two counters, both consecutive:
+
+| Transition | Requirement |
+| --- | --- |
+| healthy → ejected | `unhealthy_threshold` consecutive failures |
+| ejected → healthy | `healthy_threshold` consecutive successes |
+
+Any opposite result resets the corresponding streak, which is what makes the
+counters consecutive rather than cumulative. Defaults are 3 failures and 2
+successes, biasing towards keeping a suspect instance in rotation: one extra
+probe of unwanted traffic is cheaper than flapping.
+
+Every flip increments `transitions` in the snapshot and invokes the callback
+outside the target lock. Calling back while holding the lock would risk a
+deadlock against the balancer reading the same state.
+
+## Scheduling
+
+`health.Runner` probes immediately at start and then every interval, so the
+first verdict does not wait a full period. Probes for different targets run
+concurrently; one hanging backend must not delay the verdict for the rest of the
+fleet. The runner stops when its context is cancelled, which is how shutdown and
+reload retire the old probe set.
