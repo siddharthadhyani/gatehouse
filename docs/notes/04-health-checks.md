@@ -13,3 +13,18 @@ for a clean start.
 
 The callback flips the `Upstream` flag, which the balancer and `/status` read.
 Nothing else caches health.
+
+## The probe
+
+- Method `GET`, `User-Agent: gatehouse-health/1`.
+- URL is the backend base URL joined with `health_path` (default `/healthz`).
+- Any status in `[200, 399]` is a success; everything else, including a
+  transport error, is a failure.
+- The response body is drained and closed. Leaking a probe body every interval
+  would exhaust connections on a long-running gateway.
+- Each probe carries its own timeout (`health.timeout_ms`), independent of the
+  routing timeouts.
+
+The probe path is a separate knob per backend: an application may expose
+readiness somewhere other than `/healthz`, and the gateway should not force a
+path convention on it.
