@@ -50,3 +50,24 @@ bucket.
 Counters are exposed in `/status` under `rate_limit`: `allowed`, `denied`,
 `evictions` and `buckets`. `denied` climbing with `buckets` flat means one
 client is misbehaving; both climbing means the limit is broadly too low.
+
+## Memory, eviction and scope
+
+Buckets are keyed by network-derived strings, so an unbounded map would be both
+a slow memory leak and a DoS vector.
+
+- Hard cap: 100 000 buckets (`DefaultMaxKeys`).
+- A new key starts with a **full** bucket: the burst allowance is part of the
+  contract, not a reward for arriving first.
+- At the cap, the limiter first sweeps buckets that have refilled completely —
+  a full bucket is indistinguishable from a missing one, so dropping it is
+  lossless — then evicts the least recently seen bucket.
+- The server also sweeps every minute, so idle buckets do not survive a quiet
+  period.
+- Evictions are counted in `gatehouse_ratelimit_evictions_total`. A forgotten
+  client simply starts with a fresh full bucket, which is a limit bypass under
+  pressure; watch that counter if the cap is ever approached.
+
+Limits are per process. With N replicas the effective limit is N x configured,
+and a reload rebuilds the limiter, so counters reset. Shared limiting needs
+external state and is explicitly out of scope.
