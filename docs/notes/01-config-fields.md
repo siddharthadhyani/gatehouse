@@ -68,3 +68,30 @@ Exposition is never on the public listener, whatever the path says.
 The limiter defaults to off: an edge rate limit is a policy decision, not
 something a gateway should apply on behalf of an application that has not asked
 for it.
+
+## `breaker`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | bool | `true` | Isolate failing upstreams. |
+| `failure_threshold` | int | `5` | Consecutive failures that open the circuit. |
+| `open_for_ms` | int | `5000` | Cooldown before a half-open trial. |
+| `half_open_permits` | int | `1` | Concurrent trial requests allowed while probing. |
+
+Breakers are on by default because they only ever subtract traffic from an
+instance that is already failing. A single trial permit is enough to detect
+recovery without giving a just-recovered upstream the full load at once.
+
+## `health`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | bool | `true` | Probe upstreams actively. |
+| `interval_ms` | int | `2000` | Time between probe rounds, at least `50`. |
+| `timeout_ms` | int | `1000` | Per-probe deadline, at least `10` and at most the interval. |
+| `healthy_threshold` | int | `2` | Consecutive successes needed to re-admit. |
+| `unhealthy_threshold` | int | `3` | Consecutive failures needed to eject. |
+
+The asymmetry is intentional: it is cheap to keep sending traffic to a suspect
+instance for one extra probe, and expensive to flap an unstable one in and out
+of rotation.
