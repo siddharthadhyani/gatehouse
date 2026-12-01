@@ -95,3 +95,35 @@ recovery without giving a just-recovered upstream the full load at once.
 The asymmetry is intentional: it is cheap to keep sending traffic to a suspect
 instance for one extra probe, and expensive to flap an unstable one in and out
 of rotation.
+
+## `log`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `level` | string | `"info"` | `debug`, `info`, `warn` or `error`. |
+| `format` | string | `"json"` | `json` for pipelines, `text` for a terminal. |
+
+Timestamps are always UTC RFC3339, and the JSON handler is the default so a log
+shipper does not need a parser per replica.
+
+## `backends`
+
+Each entry is one upstream instance.
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `name` | string | required | Stable identifier used in metrics, logs and `/status`. |
+| `url` | string | required | `http` or `https` origin, no query and no trailing slash. |
+| `weight` | int | `1` when `0` | Relative share in round robin. |
+| `health_path` | string | `"/healthz"` | Probe path override, must start with `/`. |
+
+Names must be unique: they are the label that ties a backend's metrics, log
+lines and health snapshot together. A duplicate would make two instances
+indistinguishable exactly when an operator needs to tell them apart.
+
+## Defaults to remember
+
+`max_retries` starts at `0` and the rate limiter starts disabled; everything
+else on this page is on with the values above. When in doubt, read
+`internal/config/defaults.go` — it is the single source of truth and the
+validator is written against it.
