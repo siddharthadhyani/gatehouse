@@ -17,3 +17,21 @@ work while quietly removing a protection. Both are rejected.
   headers start failing, above 1 MiB the slowloris guard stops mattering.
 - Every `trusted_proxies` entry must parse as an IP or CIDR. A typo here is
   security-relevant, so it fails the load instead of disabling trust silently.
+
+## Routing
+
+- `strategy` must be `round_robin` or `least_conn`. An unknown string is a typo,
+  not a request for the default.
+- `max_retries` must be within `[0, 10]`. Ten additional attempts is already
+  beyond what any latency budget tolerates.
+- `attempt_timeout_ms` must be at least `10`.
+- `backend_timeout_ms` must be at least `attempt_timeout_ms`. Otherwise a retry
+  can never start, and the configuration claims a capability it does not have.
+- `retry_on_status` entries must be valid codes, and only `5xx` is accepted.
+  Retrying a `4xx` repeats the same request against another instance and can
+  duplicate side effects; the validator refuses the temptation.
+
+## Metrics
+
+- `metrics.path` must start with `/` when metrics are enabled. It is served on
+  the admin listener, so this is about a working mux rather than exposure.
