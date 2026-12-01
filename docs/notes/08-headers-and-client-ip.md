@@ -60,3 +60,21 @@ Malformed entries are skipped rather than aborting the walk; the first
 well-formed untrusted address is still the best available answer. The second
 return value reports whether the peer was trusted, which is exactly the flag the
 forwarded-header logic needs. One resolution, two consumers, no disagreement.
+
+## Response side
+
+- Hop-by-hop headers are stripped from the upstream response as well, after
+  copying it to the client.
+- `Via: 1.1 gatehouse` is added so caches and traces can see the proxy.
+- Bodies stream with a flush after every write. Without it, server-sent events
+  and other incremental responses would sit in a buffer until the handler
+  returned, turning a live stream into a batch.
+- `HEAD`, `204` and `304` responses are passed through without a body copy.
+- Error responses set `Cache-Control: no-store` and
+  `X-Content-Type-Options: nosniff`, because a cached `503` outlives the outage
+  that produced it.
+
+The status recorder used by the access log implements `Unwrap`, so
+`http.ResponseController` can still reach the real `Flusher` through the
+wrapper. A wrapper without `Unwrap` silently breaks streaming, which is the kind
+of bug that only shows up under real traffic.
