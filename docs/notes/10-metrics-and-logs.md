@@ -46,3 +46,26 @@ clustered exactly at the timeout mean hanging, not slow.
 Retry reasons are the policy's own labels — `idempotent`,
 `attempts_exhausted`, `non_idempotent`, `body_not_replayable` — which is why the
 metric answers "why was this not retried" as well as "how many retries".
+
+## Limiter and memory metrics
+
+| Metric | Type | Labels |
+| --- | --- | --- |
+| `gatehouse_rate_limited_total` | counter | `key_type` (`ip`, `header`) |
+| `gatehouse_ratelimit_evictions_total` | counter | - |
+
+`key_type` is the coarse label, never the header value or client IP: those are
+client-controlled and would blow up cardinality. The number of live buckets is
+in `/status`, not in a metric, because a gauge that changes with every new
+client is a poor alerting signal.
+
+Evictions climbing means more distinct clients than the 100 000-bucket cap and
+that limits are being silently forgotten for idle keys. Treat it as a capacity
+signal, not as normal operation.
+
+## Cardinality rule
+
+No label value comes from client input. Backend names come from configuration,
+methods are a small fixed set, statuses are classes, and retry reasons are
+compile-time constants. See `docs/adr/0004-cardinality.md` for the reasoning; the
+practical consequence is that a scrape never grows with traffic.
