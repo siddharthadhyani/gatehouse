@@ -62,3 +62,33 @@ Not retried:
 When a retryable status arrives but the request is not replayable, the upstream
 answer is forwarded as-is. The gateway prefers an honest `503` over a duplicate
 write.
+
+## Reasons, limits and client-facing codes
+
+Every retry is counted with the reason returned by the policy:
+
+| Reason | Meaning |
+| --- | --- |
+| `idempotent` | The attempt is being retried. |
+| `attempts_exhausted` | `max_retries` reached; no more permits. |
+| `non_idempotent` | Method without an `Idempotency-Key`. |
+| `body_not_replayable` | Body exceeded the 256 KiB replay buffer. |
+
+The exclusion set means a retry always lands on a *different* upstream, never
+the instance that just failed. If the eligible set runs out first, the client
+gets `503 upstream_unreachable` rather than a repeated attempt against a dead
+backend.
+
+Failure codes the client can see, all in one JSON shape:
+
+| Code | Status | Cause |
+| --- | --- | --- |
+| `bad_gateway` | 502 | Transport failure after attempts. |
+| `upstream_timeout` | 504 | Attempt or total budget expired. |
+| `client_closed_request` | 499 | The caller hung up. |
+| `all_upstreams_unavailable` | 503 | Nothing healthy to try. |
+| `upstream_unreachable` | 503 | Attempts made, none usable. |
+| `circuit_open` | 503 | Breakers rejected every candidate. |
+
+Response bodies carry `code`, `message` and `request_id`; upstream internals go
+to the log, never to the client.
