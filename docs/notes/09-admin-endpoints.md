@@ -38,3 +38,28 @@ from rotation, keep it running, and let the health checker re-admit upstreams.
 `/readyz` counts health, not breaker state, so an upstream whose breaker is open
 but whose probe passes still counts as ready. That is deliberate: the breaker is
 a per-request protection and may be open for a dependency-specific reason.
+
+## `/status`
+
+A JSON document with `Cache-Control: no-store`, indented for humans:
+
+| Field | Meaning |
+| --- | --- |
+| `version` | Build version injected by ldflags. |
+| `uptime_seconds` | Seconds since the server was constructed. |
+| `strategy` | Active balancing strategy. |
+| `backends` | Number of configured upstreams. |
+| `healthy_backends` | How many are currently eligible. |
+| `upstreams` | One entry per backend. |
+| `rate_limit` | Limiter counters, omitted when disabled. |
+
+Each upstream entry carries `name`, `url`, `weight`, `healthy`, `inflight`, the
+`breaker` state and a `health` snapshot (probe URL, last status, last error,
+streaks, transitions).
+
+`inflight` is incremented around the upstream round trip, so it approximates
+upstream concurrency and is the value `least_conn` balances on. It is not the
+number of requests parked in gateway middleware.
+
+The document is built under a read lock and copies the fleet, so a concurrent
+reload cannot produce a half-old, half-new view.
