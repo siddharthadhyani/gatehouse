@@ -32,3 +32,39 @@ mistake, not as "use the default".
 | `idle_timeout_seconds` | int | `60` | Keep-alive connection idle lifetime. |
 | `max_header_bytes` | int | `1048576` | Request header size cap, within `[4096, 1048576]`. |
 | `trusted_proxies` | []string | `[]` | CIDRs (or bare IPs) whose forwarding headers are believed. |
+
+## `routing`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `strategy` | string | `"round_robin"` | `round_robin` or `least_conn`. |
+| `max_retries` | int | `0` | Additional attempts after the first, `[0, 10]`. |
+| `attempt_timeout_ms` | int | `5000` | Deadline for one upstream attempt, at least `10`. |
+| `backend_timeout_ms` | int | `10000` | Budget for the whole request, retries included. |
+| `retry_on_status` | []int | `[502, 503]` | 5xx codes that may be retried on another upstream. |
+
+`backend_timeout_ms` is the ceiling a client can observe, so it must be at least
+`attempt_timeout_ms`. A retry needs room to happen, and validation says so.
+
+## `metrics`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | bool | `true` | Serve Prometheus exposition on the admin listener. |
+| `path` | string | `"/metrics"` | Path to serve; must start with `/`. |
+
+Exposition is never on the public listener, whatever the path says.
+
+## `rate_limit`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | bool | `false` | Enforce a per-client token bucket. |
+| `requests_per_second` | float | `10` | Sustained refill rate per key. |
+| `burst` | int | `20` | Bucket capacity, i.e. allowed spike. |
+| `key` | string | `"ip"` | `ip` or `header:<Name>`. |
+| `exempt_paths` | []string | `["/healthz", "/-/"]` | Prefixes that skip the limiter. |
+
+The limiter defaults to off: an edge rate limit is a policy decision, not
+something a gateway should apply on behalf of an application that has not asked
+for it.
