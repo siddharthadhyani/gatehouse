@@ -40,3 +40,23 @@ any downstream authorization rule that reads the header.
 
 The request is cloned before rewriting, so a retry starts from a clean copy and
 cannot inherit mutations from the failed attempt.
+
+## Resolving the client address
+
+Client identity drives rate-limit buckets and access logs, so it is resolved
+deliberately rather than by reading the leftmost header value.
+
+1. Parse the socket peer. If it is not trusted, that is the client; forwarding
+   headers are ignored.
+2. Otherwise walk `X-Forwarded-For` from the **right**, because the rightmost
+   entry was appended by the closest proxy and is the only one verifiable from
+   here.
+3. Skip every trusted hop and stop at the first untrusted address: that is the
+   client.
+4. If every hop is trusted (or the header is junk), fall back to the leftmost
+   well-formed address, then to the socket peer.
+
+Malformed entries are skipped rather than aborting the walk; the first
+well-formed untrusted address is still the best available answer. The second
+return value reports whether the peer was trusted, which is exactly the flag the
+forwarded-header logic needs. One resolution, two consumers, no disagreement.
