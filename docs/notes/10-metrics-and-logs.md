@@ -69,3 +69,40 @@ No label value comes from client input. Backend names come from configuration,
 methods are a small fixed set, statuses are classes, and retry reasons are
 compile-time constants. See `docs/adr/0004-cardinality.md` for the reasoning; the
 practical consequence is that a scrape never grows with traffic.
+
+## Access log
+
+One structured line per request, after the response, so the fields describe what
+the client actually received:
+
+| Field | Source |
+| --- | --- |
+| `request_id` | Context, from `RequestID`. |
+| `method`, `path` | Request line; path only, query strings are not logged. |
+| `status` | What the handler wrote, defaulting to `200`. |
+| `bytes` | Body bytes written. |
+| `duration_ms` | Wall time across the whole handler chain. |
+| `remote_addr` | Socket peer, **not** the resolved client IP. |
+| `user_agent` | Truncated to 200 characters. |
+
+Level is `info`, or `warn` for `5xx`, and the message is always `access`. Logging
+the socket peer rather than the resolved address is deliberate: the forwarding
+chain can be spoofed if it is misconfigured, and the log is the place to see
+that.
+
+## Request IDs and lifecycle lines
+
+An inbound `X-Request-Id` is adopted only when it matches
+`^[A-Za-z0-9._-]{1,64}$`; otherwise 128 bits of `crypto/rand` are used. The ID is
+echoed on the response and stamped on log lines, so a client can quote it. It is
+never taken from an untrusted header unchecked.
+
+Important lifecycle lines, all through the same JSON logger with UTC timestamps:
+
+`starting gatehouse` · `configuration applied` ·
+`SIGHUP received, reloading configuration` ·
+`reload failed, keeping the previous configuration` · `shutdown requested` ·
+`listener did not drain cleanly` · `shutdown complete` · `panic recovered`.
+
+`path` is `r.URL.Path`, so tokens in query strings do not end up in logs by
+default. That is a small privacy decision made once rather than per handler.
