@@ -35,3 +35,29 @@ work while quietly removing a protection. Both are rejected.
 
 - `metrics.path` must start with `/` when metrics are enabled. It is served on
   the admin listener, so this is about a working mux rather than exposure.
+
+## Rate limit, breaker, health, log
+
+Rate limiting:
+
+- `requests_per_second` must be positive and `burst` at least `1` when enabled.
+- `key` must be `ip` or `header:<Name>` with a non-empty name. The header
+  variant is the documented escape hatch for API-key based tenants.
+
+Breaker:
+
+- `failure_threshold >= 1`, `open_for_ms >= 10`, `half_open_permits >= 1` when
+  enabled. A threshold of zero would open the circuit on the first request
+  forever, so it is invalid rather than "very aggressive".
+
+Health:
+
+- `interval_ms >= 50` and `timeout_ms >= 10`.
+- `timeout_ms <= interval_ms`: a probe that can outlive its interval piles up
+  goroutines and produces overlapping verdicts for the same target.
+- Both thresholds must be at least `1`.
+
+Log:
+
+- `level` is one of `debug`, `info`, `warn`, `error`.
+- `format` is `json` or `text`.
