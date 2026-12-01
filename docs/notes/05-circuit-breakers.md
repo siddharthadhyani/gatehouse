@@ -53,3 +53,20 @@ Trial outcomes:
 - **Failure** reopens the circuit with a fresh cooldown. A flapping upstream is
   probed once per `open_for_ms` instead of continuously, and the trial permit is
   returned either way.
+
+## Interaction with retries and reload
+
+- An open circuit is a retryable condition: the proxy records the attempt with
+  outcome `no_response`, and if the request may be replayed it moves to another
+  upstream. The exclusion set ensures it does not return to the same one.
+- If no other eligible upstream exists, the client receives `503` with code
+  `circuit_open` and `Retry-After: 1`. The body never names the upstream.
+- Breakers are per process and per upstream. With N replicas each has its own
+  view, and a reload rebuilds them with the fresh fleet, so state resets.
+- `Reset` forces a closed circuit, and `Transitions` exposes the change count
+  for metrics.
+
+The combination of health ejection and a breaker is deliberate overlap. Health
+answers "is the instance reachable?"; the breaker answers "are real requests
+succeeding?". A dependency failure can pass a shallow probe while failing every
+real request, and only the breaker sees that.
