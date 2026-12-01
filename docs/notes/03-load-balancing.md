@@ -39,3 +39,21 @@ starve the small backends for stretches at a time.
 
 The `current` slice is parallel to the upstream list and is reset by `Replace`,
 so a reload starts from a clean, fair state.
+
+## `least_conn`: fewest in-flight requests
+
+The healthy upstream with the smallest in-flight count wins. This adapts to
+instances that are running hot for reasons health probes cannot see, such as a
+slow dependency touched by only some requests.
+
+Two details keep it from being pathological:
+
+- In-flight counts are incremented around `RoundTrip` only, not for the whole
+  handler, so the number approximates upstream concurrency rather than gateway
+  residency.
+- Ties rotate. When several candidates share the minimum load, the balancer
+  advances a turn counter and picks among them, so a fleet of equally loaded
+  instances still spreads traffic evenly instead of all landing on the first
+  one.
+
+Selection is O(backends) and allocation-free in the common case.
