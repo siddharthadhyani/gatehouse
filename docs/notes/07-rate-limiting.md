@@ -30,3 +30,23 @@ balancer that means `server.trusted_proxies` must include the balancer, or every
 client shares the balancer's bucket. This is the single most common
 misconfiguration of an edge limiter, and it is silent: the limit works, it just
 applies to the wrong population.
+
+## Rejections
+
+A limited request gets `429` with the standard problem body and a `Retry-After`
+header. The wait is computed from the token shortfall, rounded up to whole
+seconds with a minimum of one:
+
+```text
+Retry-After: 2
+
+{"error":{"code":"rate_limited","message":"request rate exceeded for this client","request_id":"..."}}
+```
+
+Exemption is by path prefix, so `["/healthz", "/-/"]` exempts probes and any
+internal endpoints under `/-/`. Exempt requests are not counted against any
+bucket.
+
+Counters are exposed in `/status` under `rate_limit`: `allowed`, `denied`,
+`evictions` and `buckets`. `denied` climbing with `buckets` flat means one
+client is misbehaving; both climbing means the limit is broadly too low.
