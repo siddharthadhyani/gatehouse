@@ -38,3 +38,27 @@ request is how a proxy OOMs under load.
 `PUT` and `DELETE` count as idempotent because that is the HTTP definition, not
 a judgement about any particular API. If an application's `PUT` is not
 idempotent, the fix belongs in the application.
+
+## What triggers a retry
+
+Two independent triggers:
+
+1. **Retryable status.** A response whose code is listed in
+   `routing.retry_on_status` (default `502`, `503`). Validation only allows
+   `5xx`: a `4xx` fails the same way everywhere and may already have had side
+   effects.
+2. **Replayable transport error.** Connection refused, TLS handshake failure,
+   reset stream, unexpected EOF, or the per-attempt deadline expiring.
+
+Not retried:
+
+- Client cancellation. Nobody is waiting for the answer, so the request is
+  abandoned and reported as `499 client_closed_request`.
+- Budget exhaustion. There is no time left for another attempt, so the client
+  gets `504 upstream_timeout`.
+- Errors the transport cannot classify as "the request never got a fair
+  chance".
+
+When a retryable status arrives but the request is not replayable, the upstream
+answer is forwarded as-is. The gateway prefers an honest `503` over a duplicate
+write.
