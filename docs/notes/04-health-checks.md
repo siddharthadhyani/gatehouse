@@ -54,3 +54,31 @@ first verdict does not wait a full period. Probes for different targets run
 concurrently; one hanging backend must not delay the verdict for the rest of the
 fleet. The runner stops when its context is cancelled, which is how shutdown and
 reload retire the old probe set.
+
+## Reading the state
+
+`/status` embeds one snapshot per backend:
+
+| Field | Meaning |
+| --- | --- |
+| `name`, `url` | Backend identity and the exact probe URL. |
+| `healthy` | Current verdict. |
+| `last_status` | HTTP status of the last probe, `0` if it never got a response. |
+| `last_error` | `connection refused`, `probe returned 503`, a timeout, or empty. |
+| `last_check` | When the last probe finished. |
+| `consecutive_successes`, `consecutive_failures` | The hysteresis streaks. |
+| `transitions` | How many times the verdict flipped since start. |
+
+`url` is the probe URL, not the base URL. When debugging a failing probe, the
+difference between `/healthz` and the configured `health_path` is usually the
+answer.
+
+## Tuning
+
+- `timeout_ms` must be below `interval_ms`, otherwise probes overlap and two
+  verdicts for the same target race.
+- Intervals shorter than a second buy little: ejection already needs several
+  consecutive failures, so detection time is roughly
+  `unhealthy_threshold x interval`.
+- Disabling health removes ejection entirely. Breakers still isolate an upstream
+  after real request failures, but clients pay for the discovery.
