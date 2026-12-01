@@ -57,3 +57,18 @@ Two details keep it from being pathological:
   one.
 
 Selection is O(backends) and allocation-free in the common case.
+
+## Weights, retries and reload
+
+- Weights bias `round_robin` only. `least_conn` ignores them deliberately:
+  mixing weight and load would need a normalised score whose tuning is not
+  obvious to an operator reading a config file.
+- A retry passes the set of already-tried upstreams as the exclusion set, so one
+  client request never hits the same instance twice. Combined with
+  `max_retries`, the worst case is `1 + max_retries` distinct backends.
+- `Replace` swaps the upstream slice atomically. In-flight requests keep their
+  own `*Upstream`, so a reload cannot invalidate a request that is already
+  forwarding. Breaker and health state are rebuilt with the new fleet, which is
+  the documented trade-off: a reload never leaves a half-initialised mix.
+- Exhausting the eligible set produces `503`: `upstream_unreachable` when
+  attempts were made, `all_upstreams_unavailable` when there was nothing to try.
