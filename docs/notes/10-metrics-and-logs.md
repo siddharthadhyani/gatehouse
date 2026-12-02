@@ -43,9 +43,11 @@ The attempt histogram measures the round trip itself, so its p99 compared with
 `attempt_timeout_ms` answers whether an upstream is slow or hanging. Durations
 clustered exactly at the timeout mean hanging, not slow.
 
-Retry reasons are the policy's own labels — `idempotent`,
-`attempts_exhausted`, `non_idempotent`, `body_not_replayable` — which is why the
-metric answers "why was this not retried" as well as "how many retries".
+The retry policy computes four reasons — `idempotent`, `attempts_exhausted`,
+`non_idempotent`, `body_not_replayable` — but the proxy records only the
+permitted retries, so the observed label value is always `idempotent`. Refusals
+are not exported as a metric; the access log and the attempt outcome are where
+to look when a retry did not happen.
 
 ## Limiter and memory metrics
 
