@@ -30,7 +30,9 @@ surface a service needs before anyone is on call for it.
 make build
 
 # two throwaway backends
-mkdir -p /tmp/be1 /tmp/be2 && echo hello-from-1 > /tmp/be1/index.html && echo hello-from-2 > /tmp/be2/index.html
+mkdir -p /tmp/be1 /tmp/be2
+echo hello-from-1 > /tmp/be1/index.html; echo ok > /tmp/be1/healthz
+echo hello-from-2 > /tmp/be2/index.html; echo ok > /tmp/be2/healthz
 (cd /tmp/be1 && python3 -m http.server 9001) &
 (cd /tmp/be2 && python3 -m http.server 9002) &
 
