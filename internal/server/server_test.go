@@ -142,6 +142,9 @@ func TestRateLimiterRejectsAndExempts(t *testing.T) {
 	if second.Header().Get("Retry-After") == "" {
 		t.Fatal("429 must advertise Retry-After")
 	}
+	if got := srv.metrics.limited.With("ip").Value(); got != 1 {
+		t.Fatalf("rate-limit counter = %v, want 1 (only the rejected request)", got)
+	}
 
 	for i := 0; i < 3; i++ {
 		if rec := call("/healthz/extra"); rec.Code == http.StatusTooManyRequests {

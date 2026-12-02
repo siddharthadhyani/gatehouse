@@ -54,10 +54,10 @@ func (r *RateLimiter) Middleware() Middleware {
 
 			key := r.key(req)
 			ok, wait := r.limiter.Allow(key)
-			if r.metrics != nil {
-				r.metrics.limited.With(r.label()).Inc()
-			}
 			if !ok {
+				if r.metrics != nil {
+					r.metrics.limited.With(r.label()).Inc()
+				}
 				w.Header().Set("Retry-After", strconv.Itoa(int(wait.Round(time.Second)/time.Second)+1))
 				writeProblem(w, http.StatusTooManyRequests, "rate_limited",
 					"request rate exceeded for this client", logging.RequestID(req.Context()))
