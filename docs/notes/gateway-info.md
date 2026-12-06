@@ -43,3 +43,4 @@ Gateway commit 42: incremental documentation addition
 Gateway commit 43: incremental documentation addition
 Gateway commit 44: incremental documentation addition
 Gateway commit 45: incremental documentation addition
+Gateway commit 46: incremental documentation addition
