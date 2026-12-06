@@ -9,3 +9,4 @@ Gateway commit 8: incremental documentation addition
 Gateway commit 9: incremental documentation addition
 Gateway commit 10: incremental documentation addition
 Gateway commit 11: incremental documentation addition
+Gateway commit 12: incremental documentation addition
