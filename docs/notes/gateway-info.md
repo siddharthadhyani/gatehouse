@@ -55,3 +55,4 @@ Gateway commit 54: incremental documentation addition
 Gateway commit 55: incremental documentation addition
 Gateway commit 56: incremental documentation addition
 Gateway commit 57: incremental documentation addition
+Gateway commit 58: incremental documentation addition
