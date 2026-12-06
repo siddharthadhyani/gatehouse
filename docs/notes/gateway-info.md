@@ -37,3 +37,4 @@ Gateway commit 36: incremental documentation addition
 Gateway commit 37: incremental documentation addition
 Gateway commit 38: incremental documentation addition
 Gateway commit 39: incremental documentation addition
+Gateway commit 40: incremental documentation addition
