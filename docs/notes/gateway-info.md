@@ -49,3 +49,4 @@ Gateway commit 48: incremental documentation addition
 Gateway commit 49: incremental documentation addition
 Gateway commit 50: incremental documentation addition
 Gateway commit 51: incremental documentation addition
+Gateway commit 52: incremental documentation addition
