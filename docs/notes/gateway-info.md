@@ -81,3 +81,4 @@ Gateway commit 80: incremental documentation addition
 Gateway commit 81: incremental documentation addition
 Gateway commit 82: incremental documentation addition
 Gateway commit 83: incremental documentation addition
+Gateway commit 84: incremental documentation addition
