@@ -24,3 +24,4 @@ Gateway commit 23: incremental documentation addition
 Gateway commit 24: incremental documentation addition
 Gateway commit 25: incremental documentation addition
 Gateway commit 26: incremental documentation addition
+Gateway commit 27: incremental documentation addition
