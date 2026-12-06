@@ -14,3 +14,4 @@ Gateway commit 13: incremental documentation addition
 Gateway commit 14: incremental documentation addition
 Gateway commit 15: incremental documentation addition
 Gateway commit 16: incremental documentation addition
+Gateway commit 17: incremental documentation addition
