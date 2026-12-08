@@ -93,3 +93,4 @@ Gateway commit 92: added detailed rate limit configuration reference with thresh
 Gateway commit 93: added detailed rate limit configuration reference with thresholds and burst settings
 Gateway commit 94: added detailed rate limit configuration reference with thresholds and burst settings
 Gateway commit 95: added detailed rate limit configuration reference with thresholds and burst settings
+Gateway commit 96: added detailed rate limit configuration reference with thresholds and burst settings
