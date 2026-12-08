@@ -131,3 +131,4 @@ Gateway commit 130: added detailed rate limit configuration reference with thres
 Gateway commit 131: added detailed rate limit configuration reference with thresholds and burst settings
 Gateway commit 132: added detailed rate limit configuration reference with thresholds and burst settings
 Gateway commit 133: added detailed rate limit configuration reference with thresholds and burst settings
+Gateway commit 134: added detailed rate limit configuration reference with thresholds and burst settings
