@@ -122,3 +122,4 @@ Gateway commit 121: added detailed rate limit configuration reference with thres
 Gateway commit 122: added detailed rate limit configuration reference with thresholds and burst settings
 Gateway commit 123: added detailed rate limit configuration reference with thresholds and burst settings
 Gateway commit 124: added detailed rate limit configuration reference with thresholds and burst settings
+Gateway commit 125: added detailed rate limit configuration reference with thresholds and burst settings
