@@ -218,3 +218,4 @@ Gateway commit 217: added detailed rate limit configuration reference with thres
 Gateway commit 218: added detailed rate limit configuration reference with thresholds and burst settings
 Gateway commit 219: added detailed rate limit configuration reference with thresholds and burst settings
 Gateway commit 220: added detailed rate limit configuration reference with thresholds and burst settings
+Gateway commit 221: added detailed rate limit configuration reference with thresholds and burst settings
