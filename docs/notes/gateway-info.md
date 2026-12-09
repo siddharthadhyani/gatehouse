@@ -192,3 +192,4 @@ Gateway commit 191: added detailed rate limit configuration reference with thres
 Gateway commit 192: added detailed rate limit configuration reference with thresholds and burst settings
 Gateway commit 193: added detailed rate limit configuration reference with thresholds and burst settings
 Gateway commit 194: added detailed rate limit configuration reference with thresholds and burst settings
+Gateway commit 195: added detailed rate limit configuration reference with thresholds and burst settings
